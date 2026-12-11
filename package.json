@@ -12,8 +12,8 @@
     "express": "^5.3.0"
   },
   "scripts": {
-  "start": "bun server.js",
-  "dev": "bun --watch server.js"
+  "start": "bun src/server.js",
+  "dev": "bun --watch src/server.js"
 }
 }
 
