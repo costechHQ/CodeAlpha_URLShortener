@@ -1,6 +1,5 @@
 {
   "name": "codealpha_urlshortener",
-  "module": "index.ts",
   "type": "module",
   "private": true,
   "devDependencies": {
