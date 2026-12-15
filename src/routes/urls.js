@@ -1,0 +1,44 @@
+import { Router } from 'express';
+import db from '../db.js';
+import { generateCode } from '../utils/generateCode.js';
+import { isValidUrl } from '../utils/validateUrl.js';
+
+const router = Router();
+
+const findByUrl = db.query('SELECT code FROM urls WHERE original_url = ?');
+const findByCode = db.query('SELECT id FROM urls WHERE code = ?');
+const insertUrl = db.query('INSERT INTO urls (code, original_url) VALUES (?, ?)');
+
+router.post('/api/shorten', (req, res) => {
+  const { url } = req.body ?? {};
+
+  if (!isValidUrl(url)) {
+    return res.status(400).json({ error: 'Please provide a valid http or https URL' });
+  }
+
+  const baseUrl = `${req.protocol}://${req.get('host')}`;
+
+  const existing = findByUrl.get(url);
+  if (existing) {
+    return res.status(200).json({
+      code: existing.code,
+      short_url: `${baseUrl}/${existing.code}`,
+      original_url: url,
+    });
+  }
+
+  let code;
+  do {
+    code = generateCode();
+  } while (findByCode.get(code));
+
+  insertUrl.run(code, url);
+
+  res.status(201).json({
+    code,
+    short_url: `${baseUrl}/${code}`,
+    original_url: url,
+  });
+});
+
+export default router;
