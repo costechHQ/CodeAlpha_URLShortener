@@ -1,3 +1,4 @@
+import { join } from 'node:path';
 import express from 'express';
 import urlsRouter from './routes/urls.js';
 
@@ -10,6 +11,9 @@ app.use(express.json());
 app.get('/health', (req, res) => {
     res.json({ status: 'ok'});
 });
+
+// the web page: public/index.html is served at /
+app.use(express.static(join(import.meta.dir, '../public')));
 
 app.use(urlsRouter);
 
