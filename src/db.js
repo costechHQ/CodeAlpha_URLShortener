@@ -1,6 +1,7 @@
 import { Database } from 'bun:sqlite';
 
-const db = new Database('urls.db', { create: true});
+// tests set DB_PATH so they never touch the real database
+const db = new Database(process.env.DB_PATH || 'urls.db', { create: true});
 
 db.run(`
     CREATE TABLE IF NOT EXISTS urls (

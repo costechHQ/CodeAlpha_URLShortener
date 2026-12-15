@@ -25,6 +25,11 @@ app.use((err, req, res, next) => {
     next(err);
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running at  http://localhost:${PORT}`);
-});
+// start listening only when run directly, not when a test imports the app
+if (import.meta.main) {
+    app.listen(PORT, () => {
+        console.log(`Server running at  http://localhost:${PORT}`);
+    });
+}
+
+export default app;
