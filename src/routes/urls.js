@@ -9,6 +9,7 @@ const findByUrl = db.query('SELECT code FROM urls WHERE original_url = ?');
 const findByCode = db.query('SELECT id FROM urls WHERE code = ?');
 const insertUrl = db.query('INSERT INTO urls (code, original_url) VALUES (?, ?)');
 const countClick = db.query('UPDATE urls SET clicks = clicks + 1 WHERE code = ? RETURNING original_url');
+const findStats = db.query('SELECT code, original_url, clicks, created_at FROM urls WHERE code = ?');
 
 router.post('/api/shorten', (req, res) => {
   const { url } = req.body ?? {};
@@ -50,6 +51,16 @@ router.get('/:code', (req, res) => {
   }
 
   res.redirect(302, row.original_url);
+});
+
+router.get('/api/stats/:code', (req, res) => {
+  const stats = findStats.get(req.params.code);
+
+  if (!stats) {
+    return res.status(404).json({ error: 'Short URL not found' });
+  }
+
+  res.json(stats);
 });
 
 export default router;
