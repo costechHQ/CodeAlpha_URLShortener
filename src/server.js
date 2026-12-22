@@ -22,7 +22,13 @@ app.use((err, req, res, next) => {
     if (err.type === 'entity.parse.failed') {
         return res.status(400).json({ error: 'Request body must be valid JSON' });
     }
-    next(err);
+    // a path like /%E0%A4%A can't be decoded: Express marks it as a 400
+    if (err instanceof URIError || err.status === 400) {
+        return res.status(400).json({ error: 'Bad request: the URL is not valid' });
+    }
+    // anything else: never send the error text, stack trace or file paths to the client
+    console.error(err);
+    res.status(500).json({ error: 'Something went wrong' });
 });
 
 // start listening only when run directly, not when a test imports the app
