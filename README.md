@@ -90,6 +90,18 @@ Location: https://example.com/a/long/page
 { "error": "Short URL not found" }
 ```
 
+`400` if the path is not a valid URL, for example `/%E0%A4%A` (a broken `%` sequence):
+
+```bash
+curl -i --path-as-is http://localhost:3000/%E0%A4%A
+```
+
+```json
+{ "error": "Bad request: the URL is not valid" }
+```
+
+The same `400` applies to `/api/stats/:code`. Unexpected server errors return `500` `{ "error": "Something went wrong" }` with no file paths or stack trace; the details go only to the server log.
+
 ### `GET /api/stats/:code`
 
 ```bash
