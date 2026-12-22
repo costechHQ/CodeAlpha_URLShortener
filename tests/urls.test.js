@@ -69,3 +69,18 @@ test('returns 404 for unknown codes', async () => {
     expect(res.status).toBe(404);
   }
 });
+
+test('returns a short JSON 400, not an error page, for a malformed url path', async () => {
+  for (const path of ['/%E0%A4%A', '/api/stats/%E0%A4%A']) {
+    const res = await fetch(`${base}${path}`, { redirect: 'manual' });
+    const text = await res.text();
+
+    expect(res.status).toBe(400);
+    expect(res.headers.get('content-type')).toContain('application/json');
+    expect(JSON.parse(text).error).toBeString();
+    // nothing from the server's disk or stack may leak out
+    expect(text).not.toContain('node_modules');
+    expect(text).not.toContain('Users');
+    expect(text).not.toContain(' at ');
+  }
+});
